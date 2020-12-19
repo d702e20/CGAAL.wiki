@@ -1,19 +1,22 @@
-To run the model checker, a pair consisting of both LCGS (used to describe a CGS) and an ATL formula has to be supplied. This page describes writing the ATL formula which is required to use the CGS checker. The ATL formula is supplied via file, and the file type is JSON. Essentially, the ATL formula consists of three parts;
+To run the CGS checker, a pair consisting of both LCGS (used to describe a CGS) and an ATL formula has to be supplied. This page describes writing the ATL formula. The ATL formula is supplied as a JSON file. 
+
+Essentially, the ATL formula consists of three parts;
 
 1. Path quantifiers and temporal operators
 2. Players
 3. The formula
 
 ### Path quantifiers and temporal operators
-To denote whether we want the formula to hold true, "despite" what the players does, or we'll have the players to be able to "enforce" the formula to hold true, we simply just write `despite` or `enforce`.
+To denote whether we want to ask if the formula holds true for either "despite" what the players does, or we'll have the players to be able to "enforce" the formula to hold true, we simply just write `despite` or `enforce` before the temporal operator.
+
 The following temporal operators are supported `eventually"`, `"next"`, `"invariant"` and `"until"`.
 
 Where combining the path quantifiers and temporal operators it would look like this `"despite until"` or `"enforce until"`.
 
 ### Players
-Is a list of players that is used as base for the ATL formula, this is simply represented as a JSON object called players, where a list of players are provided.
+Is provided as a JSON list, containing only integer.
 The players are provided as the index number of their declaration, so, no matter what the players is called in the LCGS, if we want to write a formula that checks if Player 1 is able to enforce a formula, he is denoted as `0` in the ATL formula.
-The simple example above would look like this
+
 ```json
 {"enforce eventually":
   {"players": [0]}
