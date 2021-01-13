@@ -95,9 +95,9 @@ power' = max(0, power - 1);
 
 Variable declaration consists of two statements, which much follow each other (no declarations in between). The first statement declares the name, the range, and the initial value. The second statement declares how the variable is updated during transitions.
 
-Variables must have a range, as LCGS uses this map every possible combination of state variable values to an id. However, LCGS does not prevent you from using a CGS where the update expression can go out of range. You will instead get a runtime error, when it happens. LCGS can only handle up to 2^32 different states. So the product of all the sizes of the ranges of all variables, cannot exceed 2^32.
+Variables must have a range as LCGS uses this map every possible combination of state variable values to an id. However, LCGS does not prevent you from using a CGS where the update expression can go out of range. You will instead get a runtime error, when it happens. LCGS can only handle up to 2^32 different states. So the product of all the sizes of the ranges of all variables, cannot exceed 2^32.
 
-The upper bound, lower bound, and initial value can be constant expressions. That is, any expressions that be evaluated at load-time. 
+The upper bound, lower bound, and initial value must be constant expressions. That is, any expressions that be evaluated at load-time. Both upper and lower bound is inclusive.
 
 The update statement - the second half of the declaration - define how the state variable updates during transitions. The left-hand side of the `=` must be the variables name (again yes) followed by a `'`. The right-hand side is an expression for the new value. In this expression you can refer to constants, state variables, and even player actions. When refering to a state variable, its value is the variables value in the previous state. You can also use the name of the declaration, that you are declaring to use the variables previous value. In the example below, `flipflop` to go back and forth between 0 and 1 regardless of which actions are taken.
 ```
@@ -119,13 +119,92 @@ money : [0..1000] init 200;
 money' = max(0, min(1000, money + bob.work * 100 - RENT)); 
 ```
 
-### Templates
+### Templates and Players
 
-TODO
+A template declaration is essentially a block of code that models a process, and a player declaration is an instance of the process.
+Using relabeling, templates allow us to create similar process without having to write duplicate code.
+In the snippet below two players are defined both using the robot template.
+```
+player robotA = robot;
+player robotB = robot;
 
-### Players
+label touching = robotA.x == robotB.x && robotA.y == robotB.y;
 
-TODO
+template robot
+	x : [0..10] init 5;
+	x' = x + moveRight - moveLeft;
+
+	y : [0..10] init 5;
+	y' = y + moveUp - moveDown;
+
+	[moveUp] y < 10;
+	[moveDown] y > 0;
+	[moveLeft] x > 0;
+	[moveRight] x < 10;
+endtemplate
+```
+Each robot has a unqiue (x, y) position and is able to move up, down, left, and right.
+
+The most important part of templates are actions.
+In concurrent game structures, the combination of all players' actions dictates the transitions.
+The actions available to a player is defined in their template using action declarations.
+All players must always have one action available to them.
+
+As seen above, templates can contain other declarations. They can contain actions, state variables, and labels.
+For each instance (player) of the template a unique instance of the action, state variable, or label is created.
+These can be refered to using the player's names and dot notation.
+As seen in the snippet above, the label `touching` is present, when `robotA.x == robotB.x` and `robotA.y == robotB.y`.
+
+Inside a template the player can be omitted when refering to a declaration owned by the same instance.
+For instance, in the declaration of the action `moveUp` above, we do not specify the player of `y`.
+However, declarations inside a template can refer to a specific player.
+This can be desired when one player's action affects the updating of state variables of other players.
+
+#### Relabeling
+
+Relabeling allows you to modify parts of a template for a player.
+This allows you to create more generic templates.
+
+```
+player anna = human [INCOME=150, RENT=70, relax=draw];
+player bob = human [INCOME=150, RENT=60, relax=playGames];
+
+template human
+	money : [0..1000] init 200;
+	money' = max(0, min(1000, money + work * INCOME - RENT)); 
+
+	[work] 1;
+	[relax] 1;
+endtemplate
+```
+In the snippet above, two humans are defined: `anna` and `bob`.
+However, using relabeling, the `[...]` in the player declaration, we have created to different humans.
+Anna earns 150 whenever she works, her rent is 70, and she likes to draw to relax.
+Bob also earns 150 whenever he works, but his rent is 60, and he relaxes by playing games.
+
+Relabeling allows you to change any identifier to a different identifier or a constant expression.
+The target word is given on the left of `=`, and the new expression is given on the right.
+
+It is also possible to relabel first or second half of a dot notation.
+For instance, relabeling `bob.money` with `[money=euro]` becomes `human.euro`.
+
+There are a few obvious constraints to relabeling.
+For instance, it is not possible to relabel part of a dot notation or the name of a declaration to an expression:
+```
+// Illegal. An action cannot be called "0"
+player charlie = human [INCOME=150, RENT=70, relax=0];
+
+// Illegal. A declaration cannot be called "week.1 + 2" 
+player david = human [INCOME=150, RENT=70, day=1 + 2];
+
+template human
+	money : [0..1000] init 200;
+	money' = max(0, min(1000, money + work * INCOME - RENT));
+
+	[work] week.day != SUNDAY;
+	[relax] 1;
+endtemplate
+```
 
 ### Actions
 
