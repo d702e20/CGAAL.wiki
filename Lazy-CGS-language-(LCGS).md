@@ -209,8 +209,38 @@ endtemplate
 
 ### Actions
 
-TODO
+Transitions between states in the CGS are defined by actions taken by players.
+All players must take exactly one available action and the actions and the previous state is then used to find the new state as discussed in the section on variables.
+The actions that are taken will have a value of 1, and other actions have a value of 0.
+
+All action declarations must appear in templates.
+They consist of a name in square brackets and a condition describing whether the action is available.
+Players must always have one action available, otherwise a run-time error occurs.
+
+```
+player robotA = robot;
+player robotB = robot;
+
+template robot
+	x : [0..10] init 5;
+	x' = x + moveRight - moveLeft;
+
+	y : [0..10] init 5;
+	y' = y + moveUp - moveDown;
+
+	[moveUp] y < 10;
+	[moveDown] y > 0;
+	[moveLeft] x > 0;
+	[moveRight] x < 10;
+endtemplate
+```
+
+In the example above, the robots can move up, down, left, and right, but not if it would them outside a 10x10 grid.
 
 ### Labels
 
-TODO
+Labels are named expressions which can be queried in the ATL properties. They simply consists of the label keyword, a name, and an expression.
+
+```
+label touching = robotA.x == robotB.x && robotA.y == robotB.y;
+```
