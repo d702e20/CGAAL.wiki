@@ -33,21 +33,22 @@ LCGS only has one type: Integer. All expressions evaluate to an integer. However
 ### Operators
 Operators:
 
-* addition := "+" 
-* subtraction := "-"
-* multiplication := "*"
-* divion (floored) := "/"
-* unary negation (negative) := "-"
-* unary negation (not) : "!"
-* equality := "="
-* inequality := "!="
-* greater than := ">"
-* less than := "<"
-* greather than or equal := ">="
-* less than or equal := "<="
-* logical and := "&&"
-* logical or := "||"
-* implication := "->"
+* Addition: `+`
+* Subtraction: `-`
+* Multiplication: `*`
+* Division (floored): `/`
+* Unary negation (negative): `-`
+* Unary negation (not): `!`
+* Equality: `=`
+* Inequality: `!=`
+* Greater than: `>`
+* Less than: `<`
+* Greather than or equal: `>=`
+* Less than or equal: `<=`
+* Logical and: `&&`
+* Logical or: `||`
+* Logical xor: `^`
+* Implication: `->`
 
 ### Identifiers
 Identifiers refer to (or is) the name of a declaration. Identifiers must start with a letter, but can otherwise contains letters, numbers, and underscore.
