@@ -2,7 +2,7 @@ Input to the ATL checker is a pair consisting of a CGS (concurrent game structur
 
 Concurrent game structures (CGS) are state machines, where the transitions depend on the combination of choices made by independant players. Additionally, labels are given to some of the states. It is these labels, that we can use in our query.
 
-Below is a Mexican standoff between three cowboys modelling using LCGS. Each of them can choose to wait, or shoot the cowboy to their right or to their left. If a cowboy is shot twice, he dies.
+Below is a Mexican standoff between three cowboys modelled using LCGS. Each of them can choose to wait, or shoot the cowboy to their right or to their left. If a cowboy is shot twice, he dies.
 
 ```
 const max_health = 2;
@@ -87,7 +87,7 @@ Do not be afraid to use constants. All expressions are evaluted as much that as 
 
 ### Variables
 
-In LCGS in CGS's states are a combination of state variables' values. State variables are declared in a variable declaration.
+In LCGS a CGS state consists of the values of state variables. State variables are declared in a variable declaration.
 
 ```
 power : [0..100] init 100;
@@ -96,11 +96,11 @@ power' = max(0, power - 1);
 
 Variable declaration consists of two statements, which much follow each other (no declarations in between). The first statement declares the name, the range, and the initial value. The second statement declares how the variable is updated during transitions.
 
-Variables must have a range as LCGS uses this map every possible combination of state variable values to an id. However, LCGS does not prevent you from using a CGS where the update expression can go out of range. You will instead get a runtime error, when it happens. LCGS can only handle up to 2^32 different states. So the product of all the sizes of the ranges of all variables, cannot exceed 2^32.
+Variables must have a range as LCGS uses this to compress states to a single value. However, LCGS does not prevent you from using a CGS where the update expression can go out of range. You will instead get a runtime error, when it happens. LCGS can only handle up to 2^32 different states. So the product of all the sizes of the ranges of all variables, cannot exceed 2^32.
 
-The upper bound, lower bound, and initial value must be constant expressions. That is, any expressions that be evaluated at load-time. Both upper and lower bound is inclusive.
+The upper bound, lower bound, and initial value must be constant expressions. That is, an expression that be evaluated at load-time. Both upper and lower bound is inclusive.
 
-The update statement - the second half of the declaration - define how the state variable updates during transitions. The left-hand side of the `=` must be the variables name (again yes) followed by a `'`. The right-hand side is an expression for the new value. In this expression you can refer to constants, state variables, and even player actions. When refering to a state variable, its value is the variables value in the previous state. You can also use the name of the declaration, that you are declaring to use the variables previous value. In the example below, `flipflop` to go back and forth between 0 and 1 regardless of which actions are taken.
+The update statement (the second half of the declaration) define how the state variable updates during transitions. The left-hand side of the `=` must be the variables name (again yes) followed by a `'`. The right-hand side is an expression for the new value. In this expression you can refer to constants, state variables, and even player actions. When referring to a state variable, its value is the variable's value in the previous state. You can also use the name of the declaration, that you are declaring to use the variables previous value. In the example below, `flipflop` to go back and forth between 0 and 1 regardless of which actions are taken.
 ```
 flipflop : [0..1] init 1;
 flipflop' = !flipflop;
@@ -153,7 +153,7 @@ All players must always have one action available to them.
 
 As seen above, templates can contain other declarations. They can contain actions, state variables, and labels.
 For each instance (player) of the template a unique instance of the action, state variable, or label is created.
-These can be refered to using the player's names and dot notation.
+These can be referred to using the player's names and dot notation.
 As seen in the snippet above, the label `touching` is present, when `robotA.x == robotB.x` and `robotA.y == robotB.y`.
 
 Inside a template the player can be omitted when refering to a declaration owned by the same instance.
@@ -167,7 +167,7 @@ Relabeling allows you to modify parts of a template for a player.
 This allows you to create more generic templates.
 
 ```
-player anna = human [INCOME=150, RENT=70, relax=draw];
+player alice = human [INCOME=150, RENT=70, relax=draw];
 player bob = human [INCOME=150, RENT=60, relax=playGames];
 
 template human
@@ -178,19 +178,19 @@ template human
 	[relax] 1;
 endtemplate
 ```
-In the snippet above, two humans are defined: `anna` and `bob`.
+In the snippet above, two humans are defined: `alice` and `bob`.
 However, using relabeling, the `[...]` in the player declaration, we have created to different humans.
-Anna earns 150 whenever she works, her rent is 70, and she likes to draw to relax.
+Alice earns 150 whenever she works, her rent is 70, and she likes to draw to relax.
 Bob also earns 150 whenever he works, but his rent is 60, and he relaxes by playing games.
 
 Relabeling allows you to change any identifier to a different identifier or a constant expression.
-The target word is given on the left of `=`, and the new expression is given on the right.
+The target identifier is given on the left of `=`, and the new expression is given on the right.
 
 It is also possible to relabel first or second half of a dot notation.
-For instance, relabeling `bob.money` with `[money=euro]` becomes `human.euro`.
+For instance, relabeling `bob.money` with `[money=euro]` becomes `bob.euro`.
 
 There are a few obvious constraints to relabeling.
-For instance, it is not possible to relabel part of a dot notation or the name of a declaration to an expression:
+For instance, the name of a declaration nor parts of a dot notation can be relabeled to an expression. It must be a new identifier:
 ```
 // Illegal. An action cannot be called "0"
 player charlie = human [INCOME=150, RENT=70, relax=0];
