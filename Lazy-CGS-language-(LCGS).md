@@ -209,13 +209,13 @@ endtemplate
 
 ### Actions
 
-Transitions between states in the CGS are defined by actions taken by players.
-All players must take exactly one available action and the actions and the previous state is then used to find the new state as discussed in the section on variables.
+Transitions between states in the CGS are defined by actions taken by players, and all players must take exactly one available action.
+The actions taken and the previous state is then used to find the new state as discussed in the section on variables.
 The actions that are taken will have a value of 1, and other actions have a value of 0.
 
 All action declarations must appear in templates.
 They consist of a name in square brackets and a condition describing whether the action is available.
-Players must always have one action available, otherwise a run-time error occurs.
+Players must always have at least one action available, otherwise a run-time error occurs.
 
 ```
 player robotA = robot;
@@ -243,4 +243,10 @@ Labels are named expressions which can be queried in the ATL properties. They si
 
 ```
 label touching = robotA.x == robotB.x && robotA.y == robotB.y;
+```
+
+The following property asserts that there exists a strategy, such that robotA and robotN is always touching.
+
+```
+<<robotA, robotB>> G touching
 ```
