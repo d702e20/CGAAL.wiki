@@ -83,19 +83,13 @@ phi := paren |
         or |
         and |
         bool |
-        enforce_next |
-        enforce_until |
-        enforce_eventually |
-        enforce_invariant |
-        despite_next |
-        despite_until |
-        despite_eventually |
-        despite_invariant
+        coallition temporal_phi
 
 paren := "(" phi ")"
 
-enforce_players := "<<" players ">>"
-despite_players := "[[" players "]]"
+coallition := "<<" players ">>" | "[[" players "]]"
+
+temporal_phi := next | until | eventually | invariant
 
 next := "X" phi
 until := "(" phi "U" phi ")"
@@ -112,7 +106,7 @@ despite_until := despite_players until
 despite_eventually := despite_players eventually
 despite_invariant := despite_players invariant
 
-proposition := "'" identifier "'"
+proposition := identifier
 not := "!" phi
 or := phi "|" phi
 and := phi "&" phi
