@@ -27,7 +27,7 @@ type := lbrac expr rangedots expr rbrac
 param := lbrac identifier colon type (comma identifier colon type)* rbrac
 
 expr := identifier
-    | identifier dot identifier(
+    | identifier dot identifier
     | int
     | not expr
     | expr binop expr
